@@ -1,0 +1,19 @@
+{
+  "policy_id": "aws.s3.object.access.v1",
+  "version": "1.0.0",
+  "description": "Policy for CloudGuard real S3 object operations",
+  "limits": {
+    "allowed_actions": [
+      "s3.list_objects",
+      "s3.get_object",
+      "s3.put_object",
+      "s3.list_buckets"
+    ],
+    "approval_required_actions": [
+      "s3.delete_object"
+    ],
+    "blocked_actions": [
+      "s3.delete_bucket"
+    ]
+  }
+}

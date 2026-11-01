@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local backups and test evidence
+*.bak
+*.backup
+cloudguard-passport.json
+cloudguard-downloaded.txt
+cloudguard-test.txt
+phase1-evidence.txt

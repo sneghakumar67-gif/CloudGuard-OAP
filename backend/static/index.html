@@ -1,0 +1,4320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>CloudGuard-OAP</title>
+
+<style>
+
+:root {
+  --navy: #0a0e1a;
+  --panel: rgba(22, 28, 46, 0.55);
+  --border: rgba(148, 163, 200, 0.14);
+  --ice: #cadcfc;
+  --ice-bright: #eaf1ff;
+  --text: #e7ebf5;
+  --muted: #8b93ac;
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf6a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+}
+
+.blob-1 {
+  width: 620px;
+  height: 620px;
+  top: -180px;
+  left: -120px;
+  background: radial-gradient(circle, #2d4fa8 0%, transparent 70%);
+}
+
+.blob-2 {
+  width: 520px;
+  height: 520px;
+  top: 10%;
+  right: -160px;
+  background: radial-gradient(circle, #1c6b6b 0%, transparent 70%);
+}
+
+.blob-3 {
+  width: 700px;
+  height: 700px;
+  bottom: -260px;
+  left: 20%;
+  background: radial-gradient(circle, #3a2d7a 0%, transparent 70%);
+}
+
+.blob-4 {
+  width: 380px;
+  height: 380px;
+  bottom: 5%;
+  right: 8%;
+  background: radial-gradient(circle, #4165c2 0%, transparent 70%);
+  opacity: 0.4;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      rgba(150,170,220,0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(150,170,220,0.05) 1px,
+      transparent 1px
+    );
+  background-size: 46px 46px;
+  mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 30%,
+    black 40%,
+    transparent 100%
+  );
+}
+
+.bg-shield {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translate(-50%, -50%);
+  opacity: 0.05;
+  filter: blur(2px);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 20px 80px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(202,220,252,0.18),
+    rgba(202,220,252,0.04)
+  );
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+
+header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ice-bright);
+  letter-spacing: 0.3px;
+}
+
+header p {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+
+.status-pill {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  border-radius: 30px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52,211,153,0.55);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(52,211,153,0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(52,211,153,0);
+  }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+
+.card h2 {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.7;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---- Mic button ---- */
+
+#micBtn {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(10, 14, 26, 0.6);
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  padding: 0;
+}
+
+#micBtn:hover {
+  border-color: var(--ice);
+  color: var(--ice);
+}
+
+#micBtn.recording {
+  background: rgba(248, 113, 113, 0.18);
+  border-color: var(--red);
+  color: var(--red);
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+
+#micBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
+  50%       { box-shadow: 0 0 0 7px rgba(248, 113, 113, 0); }
+}
+
+#sttStatus {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  min-height: 18px;
+  transition: color 0.2s;
+}
+
+#sttStatus.listening { color: var(--red); }
+#sttStatus.processing { color: var(--amber); }
+#sttStatus.ready { color: var(--green); }
+#sttStatus.error { color: var(--red); }
+
+input[type=text] {
+  flex: 1;
+  background: rgba(10,14,26,0.6);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.2s, opacity 0.2s;
+}
+
+input[type=text]:focus {
+  border-color: var(--ice);
+}
+
+input[type=text]::placeholder {
+  color: #5c6480;
+}
+
+input:disabled {
+  opacity: 0.65;
+}
+
+button {
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+  background: linear-gradient(
+    135deg,
+    var(--ice-bright),
+    #a8c4f0
+  );
+  color: #0a0e1a;
+  border: none;
+  padding: 0 26px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.approval-box {
+  display: none;
+  position: relative;
+  z-index: 50;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(251,191,106,0.45);
+  background: rgba(251,191,106,0.08);
+  pointer-events: auto;
+}
+
+.approval-title {
+  color: var(--amber);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.approval-message {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.approval-details {
+  background: rgba(10,14,26,0.45);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.approval-actions {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.approval-actions button {
+  position: relative;
+  z-index: 70;
+  pointer-events: auto !important;
+  cursor: pointer;
+  min-height: 46px;
+  touch-action: manipulation;
+}
+
+.approve-btn {
+  background: linear-gradient(
+    135deg,
+    #34d399,
+    #16a34a
+  );
+  color: #06130e;
+  padding: 12px 20px;
+}
+
+.deny-btn {
+  background: linear-gradient(
+    135deg,
+    #f87171,
+    #dc2626
+  );
+  color: white;
+  padding: 12px 20px;
+}
+
+.empty {
+  color: #6b7390;
+  font-size: 13.5px;
+  padding: 6px 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-bottom: 16px;
+  letter-spacing: 0.3px;
+}
+
+.badge.allow {
+  background: rgba(52,211,153,0.14);
+  color: var(--green);
+  border: 1px solid rgba(52,211,153,0.35);
+}
+
+.badge.deny {
+  background: rgba(248,113,113,0.14);
+  color: var(--red);
+  border: 1px solid rgba(248,113,113,0.35);
+}
+
+.badge.pending {
+  background: rgba(251,191,106,0.14);
+  color: var(--amber);
+  border: 1px solid rgba(251,191,106,0.35);
+}
+
+.badge.running {
+  background: rgba(202,220,252,0.12);
+  color: var(--ice);
+  border: 1px solid rgba(202,220,252,0.25);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(148,163,200,0.09);
+  font-size: 13.5px;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  color: var(--muted);
+}
+
+.value {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  text-align: right;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.reply-box {
+  margin-top: 4px;
+  padding: 14px 16px;
+  background: rgba(10,14,26,0.5);
+  border-radius: 10px;
+  color: #b7c0da;
+  line-height: 1.6;
+  font-size: 13.5px;
+  border: 1px solid var(--border);
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(148,163,200,0.09);
+  font-size: 13.5px;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-left {
+  color: var(--muted);
+  min-width: 0;
+}
+
+.activity-left b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.activity-sub {
+  margin-top: 4px;
+  color: #68718d;
+  font-size: 11.5px;
+  word-break: break-word;
+}
+
+.tag {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.tag.allow {
+  background: rgba(52,211,153,0.14);
+  color: var(--green);
+}
+
+.tag.deny {
+  background: rgba(248,113,113,0.14);
+  color: var(--red);
+}
+
+.tag.pending {
+  background: rgba(251,191,106,0.14);
+  color: var(--amber);
+}
+
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(148,163,200,0.09);
+  font-size: 13.5px;
+}
+
+.stage:last-child {
+  border-bottom: none;
+}
+
+.stage-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(148,163,200,0.10);
+  color: var(--muted);
+  font-weight: 800;
+  border: 1px solid var(--border);
+}
+
+.stage.done .stage-icon,
+.stage.completed .stage-icon {
+  background: rgba(52,211,153,0.14);
+  color: var(--green);
+  border-color: rgba(52,211,153,0.35);
+}
+
+.stage.running .stage-icon {
+  background: rgba(251,191,106,0.14);
+  color: var(--amber);
+  border-color: rgba(251,191,106,0.35);
+  animation: stagePulse 1s infinite;
+}
+
+.stage.pending .stage-icon {
+  background: rgba(251,191,106,0.12);
+  color: var(--amber);
+  border-color: rgba(251,191,106,0.30);
+}
+
+.stage.denied .stage-icon {
+  background: rgba(248,113,113,0.14);
+  color: var(--red);
+  border-color: rgba(248,113,113,0.35);
+}
+
+.stage.skipped .stage-icon {
+  background: rgba(148,163,200,0.08);
+  color: var(--muted);
+}
+
+.stage-content {
+  min-width: 0;
+}
+
+.stage-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.stage-detail {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+  word-break: break-word;
+}
+
+@keyframes stagePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(251,191,106,0.35);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px rgba(251,191,106,0);
+  }
+}
+
+/* --- Infrastructure Result --- */
+
+.infra-output-label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 16px 0 6px;
+}
+
+.infra-output {
+  background: rgba(10,14,26,0.6);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #b7c0da;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.infra-output.error {
+  border-color: rgba(248,113,113,0.35);
+  color: #fca5a5;
+}
+
+.value.infra-good {
+  color: var(--green);
+}
+
+.value.infra-bad {
+  color: var(--red);
+}
+
+.value.infra-warn {
+  color: var(--amber);
+}
+
+@media (max-width: 620px) {
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  button {
+    padding: 14px;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .value {
+    text-align: left;
+  }
+
+  .approval-actions {
+    flex-direction: column;
+  }
+
+  .activity-item {
+    align-items: flex-start;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="bg-layer">
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+  <div class="bg-blob blob-4"></div>
+
+  <div class="bg-grid"></div>
+
+  <svg
+    class="bg-shield"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+
+    <path
+      d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"
+      stroke="#cadcfc"
+      stroke-width="0.4"
+      fill="rgba(202,220,252,0.03)"
+    />
+
+  </svg>
+
+</div>
+
+<div class="container">
+
+<header>
+
+  <div class="logo-badge">
+
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+
+      <path
+        d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"
+        stroke="#cadcfc"
+        stroke-width="1.5"
+        fill="rgba(202,220,252,0.1)"
+      />
+
+      <path
+        d="M9 12l2 2 4-4"
+        stroke="#cadcfc"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+    </svg>
+
+  </div>
+
+  <h1>CloudGuard-OAP</h1>
+
+  <p>AI DevOps Security Checkpoint</p>
+
+  <div class="status-pill">
+
+    <span class="status-dot"></span>
+
+    Mistral + CloudGuard Online
+
+  </div>
+
+</header>
+
+
+<!-- ASK AGENT -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <path
+        d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+      />
+
+    </svg>
+
+    Ask the Agent
+
+  </h2>
+
+  <div class="input-row">
+
+    <input
+      type="text"
+      id="instruction"
+      placeholder="e.g. Create an nginx container"
+    >
+
+    <button
+      id="sendBtn"
+      type="button"
+    >
+      SEND
+    </button>
+
+    <button
+      id="micBtn"
+      type="button"
+      title="Click to speak (Speech-to-Text)"
+      aria-label="Start voice input"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <span id="sttStatus"></span>
+
+
+  <!-- HUMAN APPROVAL -->
+
+  <div
+    id="approvalBox"
+    class="approval-box"
+  >
+
+    <div class="approval-title">
+      ⚠️ Human Approval Required
+    </div>
+
+    <div
+      id="approvalMessage"
+      class="approval-message"
+    >
+      A medium-risk infrastructure action requires human approval before execution.
+    </div>
+
+    <div
+      id="approvalDetails"
+      class="approval-details"
+    >
+    </div>
+
+    <div class="approval-actions">
+
+      <button
+        id="approveBtn"
+        type="button"
+        class="approve-btn"
+      >
+        ✅ APPROVE
+      </button>
+
+      <button
+        id="denyBtn"
+        type="button"
+        class="deny-btn"
+      >
+        ❌ DENY
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- SECURITY DECISION -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <path
+        d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"
+      />
+
+    </svg>
+
+    Security Decision
+
+  </h2>
+
+  <div id="decisionBox">
+
+    <p class="empty">
+      No actions yet — try asking the agent something above.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- SECURITY PIPELINE -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <path
+        d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"
+      />
+
+      <path
+        d="M8 12l2.5 2.5L16 9"
+      />
+
+    </svg>
+
+    Security Pipeline
+
+  </h2>
+
+  <div id="pipelineBox">
+
+    <p class="empty">
+      No security pipeline activity yet.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- AGENT RESPONSE -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+      />
+
+      <path
+        d="M12 6v6l4 2"
+      />
+
+    </svg>
+
+    Agent Response
+
+  </h2>
+
+  <div id="replyBox">
+
+    <p class="empty">
+      Waiting for an instruction.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- INFRASTRUCTURE RESULT -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <rect x="3" y="4" width="18" height="6" rx="1"/>
+
+      <rect x="3" y="14" width="18" height="6" rx="1"/>
+
+      <path d="M7 7h.01M7 17h.01"/>
+
+    </svg>
+
+    Infrastructure Result
+
+  </h2>
+
+  <div id="infraBox">
+
+    <p class="empty">
+      No infrastructure action yet.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- RECENT ACTIVITY -->
+
+<div class="card">
+
+  <h2>
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+
+      <path
+        d="M3 12h4l3 8 4-16 3 8h4"
+      />
+
+    </svg>
+
+    Recent Activity
+
+  </h2>
+
+  <div id="activityBox">
+
+    <p class="empty">
+      Nothing logged yet.
+    </p>
+
+  </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   GLOBAL STATE
+   ========================================================= */
+
+let approvalWaiting = false;
+let requestRunning = false;
+let approvalRequestInFlight = false;
+
+let currentRequestAction = null;
+let currentApprovalRequest = null;
+let currentFinalDecision = null;
+let currentFinalReply = null;
+
+/* Infrastructure Result state */
+
+let latestActivityItems = [];
+let infraBaselineKey = null;
+
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+function sleep(ms) {
+
+  return new Promise(
+    resolve => setTimeout(resolve, ms)
+  );
+
+}
+
+
+function escapeHtml(value) {
+
+  const div =
+    document.createElement("div");
+
+  div.textContent =
+    String(value ?? "");
+
+  return div.innerHTML;
+
+}
+
+
+/* =========================================================
+   INFRASTRUCTURE TYPE
+   ========================================================= */
+
+function getInfrastructureType(action) {
+
+  const value =
+    String(action || "").toLowerCase();
+
+  if (
+    value.startsWith("k8s.") ||
+    value.startsWith("kubernetes.")
+  ) {
+
+    return "kubernetes";
+
+  }
+
+  if (
+    value.startsWith("ec2.") ||
+    value.startsWith("aws.") ||
+    value.startsWith("s3.")
+  ) {
+
+    return "aws";
+
+  }
+
+  if (
+    value.startsWith("docker.")
+  ) {
+
+    return "docker";
+
+  }
+
+  return "unknown";
+
+}
+
+
+/* =========================================================
+   CLEAR CURRENT REQUEST UI
+   ========================================================= */
+
+function clearCurrentRequestUI() {
+
+  document.getElementById(
+    "decisionBox"
+  ).innerHTML =
+    '<p class="empty">Checking request...</p>';
+
+  document.getElementById(
+    "pipelineBox"
+  ).innerHTML =
+    '<p class="empty">CloudGuard is starting the security pipeline...</p>';
+
+  document.getElementById(
+    "replyBox"
+  ).innerHTML =
+    '<p class="empty">CloudGuard is processing the request...</p>';
+
+  document.getElementById(
+    "infraBox"
+  ).innerHTML =
+    '<p class="empty">Waiting for the infrastructure result of the current request...</p>';
+
+}
+
+
+/* =========================================================
+   SEND COMMAND
+   ========================================================= */
+
+async function sendCommand() {
+
+  if (requestRunning) {
+    return;
+  }
+
+  const input =
+    document.getElementById(
+      "instruction"
+    );
+
+  const btn =
+    document.getElementById(
+      "sendBtn"
+    );
+
+  const instruction =
+    input.value.trim();
+
+  if (!instruction) {
+    return;
+  }
+
+
+  requestRunning = true;
+  approvalWaiting = false;
+  approvalRequestInFlight = false;
+
+  currentRequestAction = null;
+  currentApprovalRequest = null;
+  currentFinalDecision = null;
+  currentFinalReply = null;
+
+  /*
+   * Remember which activity entry was the latest BEFORE this
+   * request, so the Infrastructure Result card never shows the
+   * previous request's result as if it belonged to this one.
+   */
+
+  infraBaselineKey =
+    latestActivityItems.length
+      ? getActivityKey(
+          getLatestActivity(
+            latestActivityItems
+          )
+        )
+      : "";
+
+  hideApprovalBox();
+
+  clearCurrentRequestUI();
+
+  input.disabled = true;
+  btn.disabled = true;
+  btn.textContent = "CHECKING...";
+
+
+  try {
+
+    const res =
+      await fetch(
+        "/api/command",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            instruction: instruction
+          }),
+          cache: "no-store"
+        }
+      );
+
+
+    if (!res.ok) {
+
+      throw new Error(
+        `Command request failed: HTTP ${res.status}`
+      );
+
+    }
+
+
+    await res.json();
+
+
+    let finalStatus = null;
+
+    const startedAt =
+      Date.now();
+
+    const MAX_WAIT_MS =
+      10 * 60 * 1000;
+
+
+    while (true) {
+
+      if (
+        Date.now() - startedAt >
+        MAX_WAIT_MS
+      ) {
+
+        throw new Error(
+          "CloudGuard did not finish within 10 minutes. " +
+          "The backend may still be running."
+        );
+
+      }
+
+
+      const statusRes =
+        await fetch(
+          "/api/status?_=" + Date.now(),
+          {
+            cache: "no-store"
+          }
+        );
+
+
+      if (!statusRes.ok) {
+
+        throw new Error(
+          `Status request failed: HTTP ${statusRes.status}`
+        );
+
+      }
+
+
+      const statusData =
+        await statusRes.json();
+
+
+      /* ===================================================
+         PIPELINE
+         =================================================== */
+
+      if (
+        Array.isArray(
+          statusData.stages
+        )
+      ) {
+
+        renderPipeline(
+          statusData.stages
+        );
+
+      }
+
+
+      /* ===================================================
+         APPROVAL STATE
+         =================================================== */
+
+      const approval =
+        statusData.approval;
+
+
+      if (
+        approval &&
+        approval.pending === true &&
+        approval.request
+      ) {
+
+        approvalWaiting = true;
+
+        currentApprovalRequest =
+          approval.request;
+
+        currentRequestAction =
+          approval.request.action ||
+          currentRequestAction;
+
+
+        showApprovalBox(
+          approval
+        );
+
+
+        renderPendingDecision(
+          approval
+        );
+
+
+        renderPendingReply(
+          approval
+        );
+
+
+        btn.textContent =
+          "WAITING FOR APPROVAL...";
+
+
+        await sleep(250);
+
+        continue;
+
+      }
+
+
+      /* ===================================================
+         APPROVAL COMPLETED
+         =================================================== */
+
+      if (
+        approvalWaiting &&
+        approval &&
+        approval.pending === false
+      ) {
+
+        approvalWaiting = false;
+
+        btn.textContent =
+          "EXECUTING...";
+
+      }
+
+
+      /* ===================================================
+         FINAL DECISION
+         =================================================== */
+
+      if (
+        statusData.decision
+      ) {
+
+        currentFinalDecision =
+          statusData.decision;
+
+        currentRequestAction =
+          statusData.decision.action ||
+          currentRequestAction;
+
+        renderDecision(
+          statusData.decision
+        );
+
+      }
+
+
+      /* ===================================================
+         FINAL REPLY
+         =================================================== */
+
+      if (
+        statusData.reply
+      ) {
+
+        currentFinalReply =
+          statusData.reply;
+
+        renderReply(
+          statusData.reply
+        );
+
+      }
+
+
+      /* ===================================================
+         BACKEND FINISHED
+         =================================================== */
+
+      if (
+        statusData.active === false
+      ) {
+
+        finalStatus =
+          statusData;
+
+        break;
+
+      }
+
+
+      await sleep(250);
+
+    }
+
+
+    /* =====================================================
+       FINAL RENDER
+       ===================================================== */
+
+    if (finalStatus) {
+
+      renderPipeline(
+        finalStatus.stages || []
+      );
+
+
+      if (
+        finalStatus.decision
+      ) {
+
+        currentFinalDecision =
+          finalStatus.decision;
+
+        renderDecision(
+          finalStatus.decision
+        );
+
+      }
+      else if (
+        currentFinalDecision
+      ) {
+
+        renderDecision(
+          currentFinalDecision
+        );
+
+      }
+
+
+      if (
+        finalStatus.reply
+      ) {
+
+        currentFinalReply =
+          finalStatus.reply;
+
+        renderReply(
+          finalStatus.reply
+        );
+
+      }
+      else if (
+        currentFinalReply
+      ) {
+
+        renderReply(
+          currentFinalReply
+        );
+
+      }
+
+    }
+
+
+    hideApprovalBox();
+
+    approvalWaiting = false;
+
+
+    await loadActivity();
+
+
+  } catch (error) {
+
+    console.error(
+      "CloudGuard request error:",
+      error
+    );
+
+
+    hideApprovalBox();
+
+    approvalWaiting = false;
+
+
+    document.getElementById(
+      "decisionBox"
+    ).innerHTML = `
+
+      <div class="badge deny">
+        ❌ FRONTEND / REQUEST ERROR
+      </div>
+
+      <div class="reply-box">
+        ${escapeHtml(error.message)}
+      </div>
+
+    `;
+
+
+  } finally {
+
+    requestRunning = false;
+    approvalRequestInFlight = false;
+
+    currentApprovalRequest = null;
+
+    input.disabled = false;
+    btn.disabled = false;
+
+    btn.textContent = "SEND";
+
+  }
+
+}
+
+
+/* =========================================================
+   SHOW APPROVAL
+   ========================================================= */
+
+function showApprovalBox(
+  approval
+) {
+
+  const box =
+    document.getElementById(
+      "approvalBox"
+    );
+
+  const message =
+    document.getElementById(
+      "approvalMessage"
+    );
+
+  const details =
+    document.getElementById(
+      "approvalDetails"
+    );
+
+  const approveBtn =
+    document.getElementById(
+      "approveBtn"
+    );
+
+  const denyBtn =
+    document.getElementById(
+      "denyBtn"
+    );
+
+  const request =
+    approval.request || {};
+
+  const risk =
+    request.risk || {};
+
+  const action =
+    request.action ||
+    "infrastructure action";
+
+  const infrastructure =
+    getInfrastructureType(
+      action
+    );
+
+
+  /*
+   * IMPORTANT:
+   *
+   * Every time the backend reports a NEW pending approval,
+   * make sure the controls are actually enabled.
+   *
+   * This prevents a previous request from leaving the
+   * buttons disabled for the next approval.
+   */
+
+  if (!approvalRequestInFlight) {
+
+    approveBtn.disabled = false;
+    denyBtn.disabled = false;
+
+  }
+
+
+  approveBtn.style.pointerEvents = "auto";
+  denyBtn.style.pointerEvents = "auto";
+
+  approveBtn.style.position = "relative";
+  denyBtn.style.position = "relative";
+
+  approveBtn.style.zIndex = "70";
+  denyBtn.style.zIndex = "70";
+
+
+  /* =======================================================
+     MESSAGE
+     ======================================================= */
+
+  if (
+    infrastructure === "kubernetes"
+  ) {
+
+    message.textContent =
+      "This Kubernetes action has medium risk and requires human approval before execution.";
+
+  }
+
+  else if (
+    infrastructure === "aws"
+  ) {
+
+    message.textContent =
+      "This AWS action has medium risk and requires human approval before execution.";
+
+  }
+
+  else if (
+    infrastructure === "docker"
+  ) {
+
+    message.textContent =
+      "This Docker action has medium risk and requires human approval before execution.";
+
+  }
+
+  else {
+
+    message.textContent =
+      "This infrastructure action requires human approval before execution.";
+
+  }
+
+
+  /* =======================================================
+     INFRASTRUCTURE DETAILS
+     ======================================================= */
+
+  let extraRows = "";
+
+
+  if (
+    infrastructure === "kubernetes"
+  ) {
+
+    extraRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Resource
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            request.resource ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+  else if (
+    infrastructure === "aws"
+  ) {
+
+    extraRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Resource
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            request.resource ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+  else {
+
+    extraRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Image
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            request.image ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+      <div class="row">
+
+        <span class="label">
+          Flags
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            (request.flags || [])
+              .join(", ") ||
+            "none"
+          )}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+
+  details.innerHTML = `
+
+    <div class="row">
+
+      <span class="label">
+        Action
+      </span>
+
+      <span class="value">
+        ${escapeHtml(action)}
+      </span>
+
+    </div>
+
+    ${extraRows}
+
+    <div class="row">
+
+      <span class="label">
+        Risk
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_level ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Risk Score
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_score ??
+          0
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Blast Radius
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.blast_radius ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+  `;
+
+
+  box.style.display =
+    "block";
+
+}
+
+
+/* =========================================================
+   PENDING DECISION
+   ========================================================= */
+
+function renderPendingDecision(
+  approval
+) {
+
+  const request =
+    approval.request || {};
+
+  const risk =
+    request.risk || {};
+
+  const action =
+    request.action ||
+    "infrastructure action";
+
+  const infrastructure =
+    getInfrastructureType(
+      action
+    );
+
+
+  let infrastructureRows = "";
+
+
+  if (
+    infrastructure === "kubernetes" ||
+    infrastructure === "aws"
+  ) {
+
+    infrastructureRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Resource
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            request.resource ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+  else {
+
+    const flags =
+      request.flags &&
+      request.flags.length
+        ? request.flags.join(", ")
+        : "none";
+
+
+    infrastructureRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Image
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            request.image ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+      <div class="row">
+
+        <span class="label">
+          Flags
+        </span>
+
+        <span class="value">
+          ${escapeHtml(flags)}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+
+  document.getElementById(
+    "decisionBox"
+  ).innerHTML = `
+
+    <span class="badge pending">
+      ⚠️ APPROVAL REQUIRED
+    </span>
+
+    <div class="row">
+
+      <span class="label">
+        Action
+      </span>
+
+      <span class="value">
+        ${escapeHtml(action)}
+      </span>
+
+    </div>
+
+    ${infrastructureRows}
+
+    <div class="row">
+
+      <span class="label">
+        Code
+      </span>
+
+      <span class="value">
+        oap.human_approval_required
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Reason
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          request.message ||
+          `${action} requires human approval.`
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Risk Level
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_level ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Risk Score
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_score ??
+          0
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Blast Radius
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.blast_radius ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   PENDING REPLY
+   ========================================================= */
+
+function renderPendingReply(
+  approval
+) {
+
+  const request =
+    approval.request || {};
+
+  const action =
+    request.action ||
+    "infrastructure action";
+
+  const infrastructure =
+    getInfrastructureType(
+      action
+    );
+
+
+  let typeName =
+    "infrastructure";
+
+
+  if (
+    infrastructure === "kubernetes"
+  ) {
+
+    typeName =
+      "Kubernetes";
+
+  }
+
+  else if (
+    infrastructure === "aws"
+  ) {
+
+    typeName =
+      "AWS";
+
+  }
+
+  else if (
+    infrastructure === "docker"
+  ) {
+
+    typeName =
+      "Docker";
+
+  }
+
+
+  document.getElementById(
+    "replyBox"
+  ).innerHTML = `
+
+    <div class="reply-box">
+
+      Waiting for human approval.
+
+      <br>
+
+      ${typeName}
+      action:
+      <strong>
+        ${escapeHtml(action)}
+      </strong>
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   HIDE APPROVAL
+   ========================================================= */
+
+function hideApprovalBox() {
+
+  document.getElementById(
+    "approvalBox"
+  ).style.display =
+    "none";
+
+}
+
+
+/* =========================================================
+   APPROVE
+   ========================================================= */
+
+async function approveAction() {
+
+  if (
+    approvalRequestInFlight
+  ) {
+
+    return;
+
+  }
+
+
+  if (
+    !approvalWaiting
+  ) {
+
+    console.warn(
+      "Approve clicked without a pending approval."
+    );
+
+    return;
+
+  }
+
+
+  const approveBtn =
+    document.getElementById(
+      "approveBtn"
+    );
+
+  const denyBtn =
+    document.getElementById(
+      "denyBtn"
+    );
+
+
+  approvalRequestInFlight =
+    true;
+
+  approveBtn.disabled = true;
+  denyBtn.disabled = true;
+
+
+  document.getElementById(
+    "approvalMessage"
+  ).textContent =
+    "Sending approval to CloudGuard...";
+
+
+  try {
+
+    const response =
+      await fetch(
+        "/api/approval/approve",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          cache: "no-store"
+        }
+      );
+
+
+    if (!response.ok) {
+
+      throw new Error(
+        `Approval request failed: HTTP ${response.status}`
+      );
+
+    }
+
+
+    const data =
+      await response.json();
+
+
+    if (!data.success) {
+
+      throw new Error(
+        data.message ||
+        "Approval failed."
+      );
+
+    }
+
+
+    approvalWaiting = false;
+
+
+    document.getElementById(
+      "approvalMessage"
+    ).textContent =
+      "Approved. CloudGuard is continuing the action...";
+
+
+    document.getElementById(
+      "sendBtn"
+    ).textContent =
+      "EXECUTING...";
+
+
+  } catch (error) {
+
+    console.error(
+      "Approval error:",
+      error
+    );
+
+
+    approvalRequestInFlight =
+      false;
+
+
+    document.getElementById(
+      "approvalMessage"
+    ).textContent =
+      "Approval failed: " +
+      error.message;
+
+
+    approveBtn.disabled =
+      false;
+
+    denyBtn.disabled =
+      false;
+
+  }
+
+}
+
+
+/* =========================================================
+   DENY
+   ========================================================= */
+
+async function denyAction() {
+
+  if (
+    approvalRequestInFlight
+  ) {
+
+    return;
+
+  }
+
+
+  if (
+    !approvalWaiting
+  ) {
+
+    console.warn(
+      "Deny clicked without a pending approval."
+    );
+
+    return;
+
+  }
+
+
+  const approveBtn =
+    document.getElementById(
+      "approveBtn"
+    );
+
+  const denyBtn =
+    document.getElementById(
+      "denyBtn"
+    );
+
+
+  approvalRequestInFlight =
+    true;
+
+  approveBtn.disabled = true;
+  denyBtn.disabled = true;
+
+
+  document.getElementById(
+    "approvalMessage"
+  ).textContent =
+    "Sending denial to CloudGuard...";
+
+
+  try {
+
+    const response =
+      await fetch(
+        "/api/approval/deny",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          cache: "no-store"
+        }
+      );
+
+
+    if (!response.ok) {
+
+      throw new Error(
+        `Denial request failed: HTTP ${response.status}`
+      );
+
+    }
+
+
+    const data =
+      await response.json();
+
+
+    if (!data.success) {
+
+      throw new Error(
+        data.message ||
+        "Denial failed."
+      );
+
+    }
+
+
+    approvalWaiting = false;
+
+
+    document.getElementById(
+      "approvalMessage"
+    ).textContent =
+      "Denied. CloudGuard is blocking the action...";
+
+
+    document.getElementById(
+      "sendBtn"
+    ).textContent =
+      "FINALIZING...";
+
+
+  } catch (error) {
+
+    console.error(
+      "Denial error:",
+      error
+    );
+
+
+    approvalRequestInFlight =
+      false;
+
+
+    document.getElementById(
+      "approvalMessage"
+    ).textContent =
+      "Denial failed: " +
+      error.message;
+
+
+    approveBtn.disabled =
+      false;
+
+    denyBtn.disabled =
+      false;
+
+  }
+
+}
+
+
+/* =========================================================
+   FIND RISK FROM ACTIVITY
+   ========================================================= */
+
+function findRiskFromActivity(decision) {
+
+  if (
+    !decision ||
+    !Array.isArray(latestActivityItems) ||
+    latestActivityItems.length === 0
+  ) {
+    return null;
+  }
+
+
+  /*
+   * Recursively search an object for a real risk object.
+   *
+   * This handles all of these possible backend structures:
+   *
+   * entry.risk
+   * entry.details.risk
+   * entry.details.result.risk
+   * entry.details.executor_result.risk
+   * etc.
+   */
+
+  function findRiskDeep(value, depth = 0) {
+
+    if (
+      value === null ||
+      value === undefined ||
+      depth > 6
+    ) {
+      return null;
+    }
+
+
+    if (
+      typeof value !== "object"
+    ) {
+      return null;
+    }
+
+
+    /*
+     * Direct risk object
+     */
+
+    if (
+      typeof value.risk_level === "string" &&
+      (
+        value.risk_score !== undefined ||
+        value.blast_radius !== undefined
+      )
+    ) {
+
+      return {
+        risk_level:
+          value.risk_level,
+
+        risk_score:
+          value.risk_score,
+
+        blast_radius:
+          value.blast_radius,
+
+        reasons:
+          value.reasons || []
+      };
+
+    }
+
+
+    /*
+     * Search nested objects.
+     */
+
+    if (Array.isArray(value)) {
+
+      for (const item of value) {
+
+        const found =
+          findRiskDeep(
+            item,
+            depth + 1
+          );
+
+        if (found) {
+          return found;
+        }
+
+      }
+
+      return null;
+
+    }
+
+
+    for (
+      const key of Object.keys(value)
+    ) {
+
+      const found =
+        findRiskDeep(
+          value[key],
+          depth + 1
+        );
+
+      if (found) {
+        return found;
+      }
+
+    }
+
+    return null;
+
+  }
+
+
+  /*
+   * IMPORTANT:
+   *
+   * Always check the newest activity first.
+   * This prevents an older S3 action from supplying
+   * risk information to the current request.
+   */
+
+  const latest =
+    getLatestActivity(
+      latestActivityItems
+    );
+
+
+  if (latest) {
+
+    const latestRisk =
+      findRiskDeep(latest);
+
+    if (latestRisk) {
+
+      return latestRisk;
+
+    }
+
+  }
+
+
+  /*
+   * Fallback:
+   * Search all recent activity entries.
+   */
+
+  for (
+    const entry of latestActivityItems
+  ) {
+
+    const risk =
+      findRiskDeep(entry);
+
+    if (risk) {
+
+      return risk;
+
+    }
+
+  }
+
+
+  return null;
+
+}
+
+
+/* =========================================================
+   SECURITY DECISION
+   ========================================================= */
+
+function renderDecision(d) {
+
+  const box =
+    document.getElementById(
+      "decisionBox"
+    );
+
+
+  if (!d) {
+    return;
+  }
+
+
+  let badge;
+
+
+  if (
+    d.code ===
+    "oap.human_approval_required"
+  ) {
+
+    badge =
+      '<span class="badge pending">' +
+      '⚠️ APPROVAL REQUIRED' +
+      '</span>';
+
+  }
+
+  else if (
+    d.code ===
+    "oap.human_approval_granted"
+  ) {
+
+    badge =
+      '<span class="badge allow">' +
+      '✅ ALLOWED AFTER APPROVAL' +
+      '</span>';
+
+  }
+
+  else {
+
+    badge =
+      d.allow
+        ? '<span class="badge allow">✅ ALLOWED</span>'
+        : '<span class="badge deny">❌ DENIED</span>';
+
+  }
+
+
+  const activityRisk =
+    findRiskFromActivity(d);
+
+  const risk =
+    d.risk ||
+    activityRisk ||
+    {};
+
+  const action =
+    d.action || "";
+
+  const infrastructure =
+    getInfrastructureType(
+      action
+    );
+
+
+  let infrastructureRows = "";
+
+
+  if (
+    infrastructure === "kubernetes" ||
+    infrastructure === "aws"
+  ) {
+
+    infrastructureRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Resource
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            d.resource ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+  else {
+
+    const flags =
+      d.flags &&
+      d.flags.length
+        ? d.flags.join(", ")
+        : "none";
+
+
+    infrastructureRows = `
+
+      <div class="row">
+
+        <span class="label">
+          Image
+        </span>
+
+        <span class="value">
+          ${escapeHtml(
+            d.image ||
+            "UNKNOWN"
+          )}
+        </span>
+
+      </div>
+
+      <div class="row">
+
+        <span class="label">
+          Flags
+        </span>
+
+        <span class="value">
+          ${escapeHtml(flags)}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+
+  box.innerHTML = `
+
+    ${badge}
+
+    <div class="row">
+
+      <span class="label">
+        Action
+      </span>
+
+      <span class="value">
+        ${escapeHtml(action)}
+      </span>
+
+    </div>
+
+    ${infrastructureRows}
+
+    <div class="row">
+
+      <span class="label">
+        Code
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          d.code || "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Reason
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          d.message || ""
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Risk Level
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_level ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Risk Score
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.risk_score ??
+          0
+        )}
+      </span>
+
+    </div>
+
+    <div class="row">
+
+      <span class="label">
+        Blast Radius
+      </span>
+
+      <span class="value">
+        ${escapeHtml(
+          risk.blast_radius ||
+          "UNKNOWN"
+        )}
+      </span>
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   SECURITY PIPELINE
+   ========================================================= */
+
+function renderPipeline(
+  stages
+) {
+
+  const box =
+    document.getElementById(
+      "pipelineBox"
+    );
+
+
+  if (
+    !Array.isArray(stages) ||
+    stages.length === 0
+  ) {
+
+    box.innerHTML =
+      '<p class="empty">' +
+      "No security pipeline activity yet." +
+      "</p>";
+
+    return;
+
+  }
+
+
+  box.innerHTML = `
+
+    <div class="pipeline">
+
+      ${stages.map(
+        stage => {
+
+          let icon = "•";
+
+
+          if (
+            stage.status === "done" ||
+            stage.status === "completed"
+          ) {
+
+            icon = "✓";
+
+          }
+
+          else if (
+            stage.status === "running"
+          ) {
+
+            icon = "●";
+
+          }
+
+          else if (
+            stage.status === "pending"
+          ) {
+
+            icon = "⏸";
+
+          }
+
+          else if (
+            stage.status === "denied"
+          ) {
+
+            icon = "!";
+
+          }
+
+          else if (
+            stage.status === "skipped"
+          ) {
+
+            icon = "–";
+
+          }
+
+
+          const status =
+            String(
+              stage.status || ""
+            );
+
+
+          return `
+
+            <div class="stage ${escapeHtml(status)}">
+
+              <div class="stage-icon">
+                ${icon}
+              </div>
+
+              <div class="stage-content">
+
+                <div class="stage-label">
+                  ${escapeHtml(
+                    stage.label || ""
+                  )}
+                </div>
+
+                ${
+                  stage.detail
+                    ? `
+                      <div class="stage-detail">
+                        ${escapeHtml(
+                          stage.detail
+                        )}
+                      </div>
+                    `
+                    : ""
+                }
+
+              </div>
+
+            </div>
+
+          `;
+
+        }
+      ).join("")}
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   AGENT RESPONSE
+   ========================================================= */
+
+function renderReply(
+  reply
+) {
+
+  document.getElementById(
+    "replyBox"
+  ).innerHTML = `
+
+    <div class="reply-box">
+
+      ${escapeHtml(
+        reply ||
+        "No agent response."
+      )}
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   RECENT ACTIVITY
+   ========================================================= */
+
+async function loadActivity() {
+
+  try {
+
+    const res =
+      await fetch(
+        "/api/activity?_=" +
+        Date.now(),
+        {
+          cache: "no-store"
+        }
+      );
+
+
+    if (!res.ok) {
+      return;
+    }
+
+
+    const data =
+      await res.json();
+
+
+    const items =
+      Array.isArray(data.activity)
+        ? data.activity
+        : [];
+
+
+    /*
+     * Infrastructure Result reuses this same /api/activity
+     * response — no second request, no second polling loop.
+     */
+
+    latestActivityItems =
+      items;
+
+
+    /*
+     * First render the real infrastructure result.
+     */
+
+    renderInfrastructureResult(
+      items
+    );
+
+
+    /*
+     * Then enrich the Security Decision with the risk
+     * information returned by the infrastructure activity.
+     */
+
+    if (currentFinalDecision) {
+
+      const activityRisk =
+        findRiskFromActivity(
+          currentFinalDecision
+        );
+
+      if (
+        activityRisk &&
+        (
+          !currentFinalDecision.risk ||
+          currentFinalDecision.risk.risk_level === "UNKNOWN"
+        )
+      ) {
+
+        currentFinalDecision =
+          {
+            ...currentFinalDecision,
+
+            risk: activityRisk
+
+          };
+
+      }
+
+
+      renderDecision(
+        currentFinalDecision
+      );
+
+    }
+
+
+    const box =
+      document.getElementById(
+        "activityBox"
+      );
+
+
+    if (!items.length) {
+
+      box.innerHTML =
+        '<p class="empty">' +
+        "Nothing logged yet." +
+        "</p>";
+
+      return;
+
+    }
+
+
+    box.innerHTML =
+      items
+        .slice(0, 10)
+        .map(
+          d => {
+
+            const decision =
+              String(
+                d.decision || ""
+              ).toUpperCase();
+
+
+            const allowed =
+              decision === "ALLOW" ||
+              decision === "ALLOWED";
+
+
+            const denied =
+              decision === "DENY" ||
+              decision === "DENIED";
+
+
+            const tagClass =
+              allowed
+                ? "allow"
+                : denied
+                  ? "deny"
+                  : "pending";
+
+
+            const tagText =
+              decision ||
+              "UNKNOWN";
+
+
+            const action =
+              d.action ||
+              "Infrastructure action";
+
+
+            const timestamp =
+              d.timestamp ||
+              "";
+
+
+            const message =
+              d.message ||
+              "";
+
+
+            return `
+
+              <div class="activity-item">
+
+                <div class="activity-left">
+
+                  <b>
+                    ${escapeHtml(action)}
+                  </b>
+
+                  <div class="activity-sub">
+
+                    ${escapeHtml(message)}
+
+                    ${
+                      timestamp
+                        ? " — " +
+                          escapeHtml(timestamp)
+                        : ""
+                    }
+
+                  </div>
+
+                </div>
+
+                <span class="tag ${tagClass}">
+
+                  ${escapeHtml(tagText)}
+
+                </span>
+
+              </div>
+
+            `;
+
+          }
+        )
+        .join("");
+
+
+  } catch (error) {
+
+    console.log(
+      "Activity loading error:",
+      error
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   INFRASTRUCTURE RESULT
+
+   Renders the real execution result of the latest
+   infrastructure action, using ONLY data that exists in
+   /api/activity. Nothing is hardcoded or invented, and an
+   action is never shown as executed unless the backend says so.
+   ========================================================= */
+
+const INFRA_STATES = {
+
+  REAL: {
+    label: "REAL",
+    text: "REAL EXECUTION",
+    icon: "✅",
+    badge: "allow",
+    tone: "infra-good"
+  },
+
+  NOT_EXECUTED: {
+    label: "NOT EXECUTED",
+    text: "NOT EXECUTED",
+    icon: "🚫",
+    badge: "deny",
+    tone: "infra-bad"
+  },
+
+  FAILED: {
+    label: "FAILED",
+    text: "EXECUTION FAILED",
+    icon: "❌",
+    badge: "deny",
+    tone: "infra-bad"
+  },
+
+  PENDING: {
+    label: "PENDING APPROVAL",
+    text: "AWAITING APPROVAL — NOT EXECUTED YET",
+    icon: "⚠️",
+    badge: "pending",
+    tone: "infra-warn"
+  },
+
+  EXECUTING: {
+    label: "EXECUTING",
+    text: "APPROVED — EXECUTING",
+    icon: "⏳",
+    badge: "pending",
+    tone: "infra-warn"
+  },
+
+  SIMULATED: {
+    label: "SIMULATED",
+    text: "SIMULATED EXECUTION",
+    icon: "🧪",
+    badge: "running",
+    tone: ""
+  },
+
+  UNKNOWN: {
+    label: "UNKNOWN",
+    text: "EXECUTION STATUS NOT REPORTED",
+    icon: "❔",
+    badge: "running",
+    tone: ""
+  }
+
+};
+
+
+const INFRA_DERIVED_STATUS = {
+  REAL: "SUCCESS",
+  FAILED: "FAILED",
+  PENDING: "PENDING",
+  EXECUTING: "IN PROGRESS",
+  SIMULATED: "SIMULATED"
+};
+
+
+/* [key, label] — shown as single-line rows when present */
+
+const INFRA_ROW_FIELDS = [
+  ["resource", "Resource"],
+  ["namespace", "Namespace"],
+  ["image", "Image"],
+  ["flags", "Flags"],
+  ["executed", "Executed"],
+  ["container_id", "Container ID"],
+  ["container_name", "Container Name"]
+];
+
+
+/* [key, label, isError] — shown as output blocks when present */
+
+const INFRA_BLOCK_FIELDS = [
+  ["command", "Command", false],
+  ["stdout", "Output (stdout)", false],
+  ["output", "Output", false],
+  ["aws_output", "AWS Output", false],
+  ["result", "Result", false],
+  ["stderr", "Stderr", false],
+  ["aws_error", "AWS Error", true],
+  ["error", "Error", true]
+];
+
+
+const INFRA_HANDLED_KEYS = new Set([
+
+  "action",
+  "decision",
+  "message",
+  "status",
+  "execution",
+  "timestamp",
+  "stages",
+  "risk",
+  "details",
+
+  ...INFRA_ROW_FIELDS.map(f => f[0]),
+  ...INFRA_BLOCK_FIELDS.map(f => f[0])
+
+]);
+
+
+function getDetails(entry) {
+
+  return (
+    entry &&
+    entry.details &&
+    typeof entry.details === "object" &&
+    !Array.isArray(entry.details)
+  )
+    ? entry.details
+    : {};
+
+}
+
+
+/*
+ * Reads a field from entry.details first, then falls back to
+ * the top level of the entry. Missing/empty values -> undefined,
+ * so nothing fake is ever displayed.
+ */
+
+function pickField(entry, key) {
+
+  const details =
+    getDetails(entry);
+
+  const fromDetails =
+    details[key];
+
+  if (
+    fromDetails !== undefined &&
+    fromDetails !== null &&
+    fromDetails !== ""
+  ) {
+
+    return fromDetails;
+
+  }
+
+  const fromEntry =
+    entry ? entry[key] : undefined;
+
+  if (
+    fromEntry !== undefined &&
+    fromEntry !== null &&
+    fromEntry !== ""
+  ) {
+
+    return fromEntry;
+
+  }
+
+  return undefined;
+
+}
+
+
+function getActivityKey(entry) {
+
+  if (!entry) {
+    return "";
+  }
+
+  return [
+    entry.timestamp,
+    entry.action,
+    entry.decision,
+    entry.message
+  ].join("|");
+
+}
+
+
+/*
+ * Normally /api/activity is newest-first (index 0). If the
+ * timestamps are real dates and the list is reversed, pick the
+ * newest by timestamp instead.
+ */
+
+function getLatestActivity(items) {
+
+  if (items.length < 2) {
+    return items[0];
+  }
+
+  const first =
+    Date.parse(items[0].timestamp);
+
+  const last =
+    Date.parse(
+      items[items.length - 1].timestamp
+    );
+
+  if (
+    !isNaN(first) &&
+    !isNaN(last) &&
+    last > first
+  ) {
+
+    return items[items.length - 1];
+
+  }
+
+  return items[0];
+
+}
+
+
+function infraDecisionIsDenied(entry) {
+
+  return /DENY|DENIED|BLOCK|REJECT/.test(
+    String(
+      entry.decision || ""
+    ).toUpperCase()
+  );
+
+}
+
+
+function getExecutionState(entry) {
+
+  const decision =
+    String(
+      entry.decision || ""
+    ).toUpperCase();
+
+  const executed =
+    pickField(entry, "executed");
+
+  const execution =
+    String(
+      pickField(entry, "execution") || ""
+    ).toUpperCase();
+
+  const status =
+    String(
+      pickField(entry, "status") || ""
+    ).toUpperCase();
+
+  const success =
+    pickField(entry, "success");
+
+  const exitCode =
+    pickField(entry, "returncode") ??
+    pickField(entry, "exit_code");
+
+
+  const approvalRequired =
+    /APPROVAL[_ ]?REQUIRED|PENDING/.test(
+      decision
+    );
+
+  const approvalGranted =
+    /APPROVAL[_ ]?GRANTED|APPROVED/.test(
+      decision
+    );
+
+  const denied =
+    infraDecisionIsDenied(entry);
+
+  const failed =
+    /FAIL|ERROR/.test(status) ||
+    /FAIL|ERROR/.test(execution) ||
+    success === false ||
+    (
+      typeof exitCode === "number" &&
+      exitCode !== 0
+    ) ||
+    Boolean(
+      pickField(entry, "aws_error")
+    ) ||
+    Boolean(
+      pickField(entry, "error")
+    );
+
+  const simulated =
+    /SIMULAT|DRY/.test(execution) ||
+    pickField(entry, "simulated") === true ||
+    pickField(entry, "dry_run") === true;
+
+  const real =
+    executed === true ||
+    executed === "true" ||
+    /^(REAL|EXECUTED)$/.test(execution);
+
+  const notExecuted =
+    executed === false ||
+    executed === "false" ||
+    /NOT|BLOCK|SKIP/.test(execution);
+
+
+  if (approvalRequired) {
+    return "PENDING";
+  }
+
+  if (denied) {
+    return "NOT_EXECUTED";
+  }
+
+  if (failed) {
+    return "FAILED";
+  }
+
+  if (simulated) {
+    return "SIMULATED";
+  }
+
+  if (real) {
+    return "REAL";
+  }
+
+  if (notExecuted) {
+    return "NOT_EXECUTED";
+  }
+
+  if (approvalGranted) {
+    return "EXECUTING";
+  }
+
+  return "UNKNOWN";
+
+}
+
+
+/* ---------- small formatting helpers ---------- */
+
+function infraText(value, separator) {
+
+  if (Array.isArray(value)) {
+
+    return value.every(
+      x => x === null || typeof x !== "object"
+    )
+      ? value.join(separator || ", ")
+      : JSON.stringify(value, null, 2);
+
+  }
+
+  if (
+    value !== null &&
+    typeof value === "object"
+  ) {
+
+    return JSON.stringify(
+      value,
+      null,
+      2
+    );
+
+  }
+
+  return String(value);
+
+}
+
+
+function infraIsBlock(value) {
+
+  if (
+    value !== null &&
+    typeof value === "object"
+  ) {
+
+    return !(
+      Array.isArray(value) &&
+      value.every(
+        x => x === null || typeof x !== "object"
+      )
+    );
+
+  }
+
+  return (
+    typeof value === "string" &&
+    (
+      value.includes("\n") ||
+      value.length > 80
+    )
+  );
+
+}
+
+
+function infraRow(label, text, tone) {
+
+  return `
+
+    <div class="row">
+
+      <span class="label">
+        ${escapeHtml(label)}
+      </span>
+
+      <span class="value ${tone || ""}">
+        ${escapeHtml(text)}
+      </span>
+
+    </div>
+
+  `;
+
+}
+
+
+function infraBlock(label, text, isError) {
+
+  return `
+
+    <div class="infra-output-label">
+      ${escapeHtml(label)}
+    </div>
+
+    <pre class="infra-output${
+      isError ? " error" : ""
+    }">${escapeHtml(text)}</pre>
+
+  `;
+
+}
+
+
+function infraHumanize(key) {
+
+  return String(key)
+    .replace(/_/g, " ")
+    .replace(
+      /\b\w/g,
+      c => c.toUpperCase()
+    );
+
+}
+
+
+/* ---------- main renderer ---------- */
+
+function renderInfrastructureResult(items) {
+
+  const box =
+    document.getElementById(
+      "infraBox"
+    );
+
+  if (!box) {
+    return;
+  }
+
+
+  if (
+    !Array.isArray(items) ||
+    items.length === 0
+  ) {
+
+    box.innerHTML =
+      '<p class="empty">' +
+      "No infrastructure action yet." +
+      "</p>";
+
+    return;
+
+  }
+
+
+  const entry =
+    getLatestActivity(items);
+
+
+  /*
+   * If the newest entry is still the one from BEFORE the
+   * current request, this request has not produced a result
+   * (yet). Never show the previous request's result as ours.
+   */
+
+  if (
+    infraBaselineKey !== null &&
+    getActivityKey(entry) ===
+      infraBaselineKey
+  ) {
+
+    box.innerHTML =
+      '<p class="empty">' +
+      (
+        requestRunning
+          ? "Waiting for the infrastructure result of the current request..."
+          : "No infrastructure action was executed for this request."
+      ) +
+      "</p>";
+
+    return;
+
+  }
+
+
+  const stateKey =
+    getExecutionState(entry);
+
+  const state =
+    INFRA_STATES[stateKey];
+
+  const details =
+    getDetails(entry);
+
+
+  let html =
+    `<span class="badge ${state.badge}">` +
+    `${state.icon} ${escapeHtml(state.text)}` +
+    `</span>`;
+
+
+  /* ----- headline rows ----- */
+
+  html +=
+    infraRow(
+      "Execution",
+      state.label,
+      state.tone
+    );
+
+
+  const reportedStatus =
+    pickField(entry, "status");
+
+  const statusText =
+    reportedStatus !== undefined
+      ? String(reportedStatus)
+      : (
+          stateKey === "NOT_EXECUTED"
+            ? (
+                infraDecisionIsDenied(entry)
+                  ? "BLOCKED"
+                  : "NOT EXECUTED"
+              )
+            : INFRA_DERIVED_STATUS[stateKey]
+        );
+
+  if (statusText) {
+
+    html +=
+      infraRow(
+        "Status",
+        statusText,
+        state.tone
+      );
+
+  }
+
+
+  if (entry.decision) {
+
+    html +=
+      infraRow(
+        "Decision",
+        String(entry.decision)
+      );
+
+  }
+
+
+  if (entry.action) {
+
+    html +=
+      infraRow(
+        "Action",
+        String(entry.action)
+      );
+
+  }
+
+
+  /* ----- known infrastructure fields ----- */
+
+  INFRA_ROW_FIELDS.forEach(
+    ([key, label]) => {
+
+      const value =
+        pickField(entry, key);
+
+      if (value === undefined) {
+        return;
+      }
+
+      let tone = "";
+
+      if (key === "executed") {
+
+        tone =
+          (
+            value === true ||
+            value === "true"
+          )
+            ? "infra-good"
+            : (
+                value === false ||
+                value === "false"
+              )
+              ? "infra-bad"
+              : "";
+
+      }
+
+      html +=
+        infraRow(
+          label,
+          (
+            Array.isArray(value) &&
+            value.length === 0
+          )
+            ? "none"
+            : infraText(value, ", "),
+          tone
+        );
+
+    }
+  );
+
+
+  const message =
+    pickField(entry, "message");
+
+  if (message !== undefined) {
+
+    html +=
+      infraRow(
+        "Message",
+        infraText(message)
+      );
+
+  }
+
+
+  if (entry.timestamp) {
+
+    html +=
+      infraRow(
+        "Timestamp",
+        String(entry.timestamp)
+      );
+
+  }
+
+
+  /* ----- command / output blocks ----- */
+
+  INFRA_BLOCK_FIELDS.forEach(
+    ([key, label, isError]) => {
+
+      const value =
+        pickField(entry, key);
+
+      if (value === undefined) {
+        return;
+      }
+
+      const text =
+        key === "command"
+          ? infraText(value, " ")
+          : infraText(value, "\n");
+
+      html +=
+        infraBlock(
+          label,
+          text,
+          isError ||
+            (
+              key === "stderr" &&
+              stateKey === "FAILED"
+            )
+        );
+
+    }
+  );
+
+
+  /* ----- any other fields the backend sent ----- */
+
+  Object.keys(details).forEach(
+    key => {
+
+      if (INFRA_HANDLED_KEYS.has(key)) {
+        return;
+      }
+
+      const value =
+        details[key];
+
+      if (
+        value === undefined ||
+        value === null ||
+        value === "" ||
+        (
+          Array.isArray(value) &&
+          value.length === 0
+        )
+      ) {
+
+        return;
+
+      }
+
+      if (infraIsBlock(value)) {
+
+        html +=
+          infraBlock(
+            infraHumanize(key),
+            infraText(value, "\n"),
+            false
+          );
+
+      }
+
+      else {
+
+        html +=
+          infraRow(
+            infraHumanize(key),
+            infraText(value, ", ")
+          );
+
+      }
+
+    }
+  );
+
+
+  if (stateKey === "UNKNOWN") {
+
+    html +=
+      '<p class="empty" style="margin-top:12px;">' +
+      "The backend did not report an explicit executed flag " +
+      "for this entry, so CloudGuard will not claim it ran." +
+      "</p>";
+
+  }
+
+
+  box.innerHTML = html;
+
+}
+
+
+
+
+/* =========================================================
+   SPEECH-TO-TEXT  (Speechmatics Realtime)
+   ========================================================= */
+
+(function () {
+
+  /* -- state -- */
+  var sttActive   = false;
+  var sttWs       = null;
+  var sttStream   = null;
+  var sttCtx      = null;
+  var sttProc     = null;
+
+  /* -- helpers -- */
+  function setSttStatus(msg, cls) {
+    var el = document.getElementById("sttStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.className   = cls || "";
+  }
+
+  function setSttBtn(recording) {
+    var btn = document.getElementById("micBtn");
+    if (!btn) return;
+    if (recording) {
+      btn.classList.add("recording");
+      btn.title = "Stop recording";
+      btn.setAttribute("aria-label", "Stop voice input");
+    } else {
+      btn.classList.remove("recording");
+      btn.title = "Click to speak (Speech-to-Text)";
+      btn.setAttribute("aria-label", "Start voice input");
+    }
+  }
+
+  function stopAll(keepStatus) {
+    sttActive = false;
+    setSttBtn(false);
+
+    if (sttProc) {
+      try { sttProc.disconnect(); } catch (e) {}
+      sttProc = null;
+    }
+    if (sttCtx) {
+      try { sttCtx.close(); } catch (e) {}
+      sttCtx = null;
+    }
+    if (sttStream) {
+      sttStream.getTracks().forEach(function (t) { t.stop(); });
+      sttStream = null;
+    }
+    if (sttWs) {
+      try {
+        if (sttWs.readyState === WebSocket.OPEN) {
+          sttWs.send(JSON.stringify({ message: "EndOfStream" }));
+        }
+        sttWs.close();
+      } catch (e) {}
+      sttWs = null;
+    }
+
+    if (!keepStatus) {
+      setSttStatus("", "");
+    }
+  }
+
+  /* -- main entry -- */
+  async function startSTT() {
+
+    if (sttActive) {
+      stopAll(false);
+      setSttStatus("Stopped.", "");
+      return;
+    }
+
+    /* Request microphone */
+    setSttStatus("Requesting microphone...", "processing");
+    var stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      setSttStatus(
+        err.name === "NotAllowedError"
+          ? "Microphone permission denied."
+          : "Cannot access microphone: " + err.message,
+        "error"
+      );
+      return;
+    }
+    sttStream = stream;
+
+    /* Fetch short-lived token from backend */
+    setSttStatus("Connecting...", "processing");
+    var token;
+    try {
+      var tokenResp = await fetch("/api/stt/token", {
+        method: "POST",
+        cache: "no-store"
+      });
+      if (!tokenResp.ok) {
+        var errData = await tokenResp.json().catch(function () { return {}; });
+        throw new Error(errData.detail || "Token request failed (" + tokenResp.status + ")");
+      }
+      var tokenData = await tokenResp.json();
+      token = tokenData.token;
+      if (!token) { throw new Error("No token in server response."); }
+    } catch (err) {
+      stopAll(true);
+      setSttStatus("STT error: " + err.message, "error");
+      return;
+    }
+
+    /* Open Speechmatics Realtime WebSocket */
+    var wsUrl = "wss://eu.rt.speechmatics.com/v2?jwt=" + encodeURIComponent(token);
+    var ws;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch (err) {
+      stopAll(true);
+      setSttStatus("WebSocket error: " + err.message, "error");
+      return;
+    }
+    sttWs     = ws;
+    sttActive = true;
+    setSttBtn(true);
+
+    /* Accumulate final transcript chunks */
+    var accumulatedText = "";
+
+    ws.onopen = function () {
+      setSttStatus("Listening...", "listening");
+      ws.send(JSON.stringify({
+        message: "StartRecognition",
+        audio_format: {
+          type: "raw",
+          encoding: "pcm_s16le",
+          sample_rate: 16000
+        },
+        transcription_config: {
+          language: "en",
+          operating_point: "enhanced",
+          enable_partials: true
+        }
+      }));
+
+      /* Set up AudioContext + ScriptProcessor to stream PCM */
+      try {
+        var ctx  = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        sttCtx   = ctx;
+        var src  = ctx.createMediaStreamSource(stream);
+        var proc = ctx.createScriptProcessor(4096, 1, 1);
+        sttProc  = proc;
+
+        proc.onaudioprocess = function (e) {
+          if (!sttActive || !ws || ws.readyState !== WebSocket.OPEN) return;
+          var floatData  = e.inputBuffer.getChannelData(0);
+          var int16      = new Int16Array(floatData.length);
+          for (var i = 0; i < floatData.length; i++) {
+            var s = Math.max(-1, Math.min(1, floatData[i]));
+            int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          ws.send(int16.buffer);
+        };
+
+        src.connect(proc);
+        proc.connect(ctx.destination);
+      } catch (err) {
+        stopAll(true);
+        setSttStatus("Audio error: " + err.message, "error");
+      }
+    };
+
+    ws.onmessage = function (evt) {
+      var msg;
+      try { msg = JSON.parse(evt.data); } catch (e) { return; }
+
+      if (msg.message === "AddTranscript") {
+        /* Final transcript segment */
+        var text = "";
+        if (msg.results && msg.results.length) {
+          msg.results.forEach(function (r) {
+            if (r.alternatives && r.alternatives.length) {
+              text += r.alternatives[0].content || "";
+            }
+          });
+        }
+        if (text) {
+          accumulatedText += (accumulatedText ? " " : "") + text.trim();
+          var inp = document.getElementById("instruction");
+if (inp) {
+  inp.value = accumulatedText;
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+}
+        }
+      } else if (msg.message === "AddPartialTranscript") {
+        /* Show partial text in status bar */
+        var partialText = "";
+        if (msg.results && msg.results.length) {
+          msg.results.forEach(function (r) {
+            if (r.alternatives && r.alternatives.length) {
+              partialText += r.alternatives[0].content || "";
+            }
+          });
+        }
+        if (partialText) {
+          setSttStatus("⏳ " + partialText.trim(), "listening");
+        }
+      } else if (msg.message === "EndOfTranscript") {
+        stopAll(false);
+        setSttStatus("Done. Review and click SEND.", "ready");
+      } else if (msg.message === "Error") {
+        stopAll(true);
+        setSttStatus("Speechmatics error: " + (msg.reason || "unknown"), "error");
+      }
+    };
+
+    ws.onerror = function () {
+      stopAll(true);
+      setSttStatus("WebSocket connection failed.", "error");
+    };
+
+    ws.onclose = function (evt) {
+      if (sttActive) {
+        stopAll(true);
+        setSttStatus(
+          evt.wasClean ? "Disconnected." : "Connection lost.",
+          "error"
+        );
+      }
+    };
+  }
+
+  /* attach listener after DOM ready */
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("micBtn");
+    if (btn) {
+      btn.addEventListener("click", startSTT);
+    }
+  });
+
+  /* also attach immediately in case DOM is already ready */
+  if (document.readyState !== "loading") {
+    var btn = document.getElementById("micBtn");
+    if (btn) {
+      btn.addEventListener("click", startSTT);
+    }
+  }
+
+})();
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+/*
+ * IMPORTANT:
+ *
+ * We intentionally do NOT use:
+ *
+ * onclick="approveAction()"
+ *
+ * or:
+ *
+ * onclick="denyAction()"
+ *
+ * on the buttons.
+ *
+ * The handlers are attached directly here so the browser
+ * always has an explicit click listener for the controls.
+ */
+
+document
+  .getElementById("sendBtn")
+  .addEventListener(
+    "click",
+    sendCommand
+  );
+
+
+document
+  .getElementById("approveBtn")
+  .addEventListener(
+    "click",
+    approveAction
+  );
+
+
+document
+  .getElementById("denyBtn")
+  .addEventListener(
+    "click",
+    denyAction
+  );
+
+
+document
+  .getElementById("instruction")
+  .addEventListener(
+    "keydown",
+    event => {
+
+      if (
+        event.key === "Enter" &&
+        !document.getElementById(
+          "sendBtn"
+        ).disabled
+      ) {
+
+        event.preventDefault();
+
+        sendCommand();
+
+      }
+
+    }
+  );
+
+
+/* =========================================================
+   INITIAL ACTIVITY
+   ========================================================= */
+
+loadActivity();
+
+
+/* =========================================================
+   REFRESH ACTIVITY
+   ========================================================= */
+
+setInterval(
+  loadActivity,
+  4000
+);
+
+</script>
+
+</body>
+
+</html>

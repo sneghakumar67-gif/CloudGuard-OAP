@@ -1,0 +1,2 @@
+mode: local
+passport_path: /home/snegha/aport-agent-guardrails/tests/fixtures/passport.oap-v1.json

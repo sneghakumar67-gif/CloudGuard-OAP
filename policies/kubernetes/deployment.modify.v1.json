@@ -1,0 +1,20 @@
+{
+  "policy_id": "kubernetes.deployment.modify.v1",
+  "version": "1.0.0",
+  "description": "Policy for simulated Kubernetes deployment modification actions",
+  "limits": {
+    "allowed_actions": [
+      "k8s.get_pods",
+      "k8s.get_deployments",
+      "k8s.get_services"
+    ],
+    "approval_required_actions": [
+      "k8s.restart_deployment",
+      "k8s.scale_deployment"
+    ],
+    "blocked_actions": [
+      "k8s.delete_deployment",
+      "k8s.delete_namespace"
+    ]
+  }
+}

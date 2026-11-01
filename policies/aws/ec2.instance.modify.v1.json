@@ -1,0 +1,20 @@
+{
+  "policy_id": "aws.ec2.instance.modify.v1",
+  "version": "1.0.0",
+  "description": "Policy for simulated AWS EC2 instance modification actions",
+  "limits": {
+    "allowed_actions": [
+      "ec2.describe_instances",
+      "ec2.describe_security_groups",
+      "ec2.describe_vpcs",
+      "ec2.describe_subnets"
+    ],
+    "approval_required_actions": [
+      "ec2.reboot_instance",
+      "ec2.stop_instance"
+    ],
+    "blocked_actions": [
+      "ec2.terminate_instance"
+    ]
+  }
+}

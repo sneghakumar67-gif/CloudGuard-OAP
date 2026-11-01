@@ -1,0 +1,18 @@
+{
+  "policy_id": "docker.container.create.v1",
+  "version": "1.0.0",
+  "description": "Policy for creating Docker containers",
+  "limits": {
+    "allowed_images": [
+      "nginx",
+      "ubuntu",
+      "python"
+    ],
+    "allowed_flags": [ "-p",
+  "--publish"],
+    "blocked_flags": [
+      "--privileged",
+      "--cap-add=ALL"
+    ]
+  }
+}
