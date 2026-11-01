@@ -471,6 +471,7 @@ def execute_kubernetes_action(
                 decision = {
                     **decision,
                     "allow": False,
+                    "decision":"DENY",
                     "code": (
                         "oap.human_approval_denied"
                     ),
