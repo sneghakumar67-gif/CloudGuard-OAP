@@ -6,6 +6,11 @@
 
 import subprocess
 import time
+import os
+import json
+import urllib.request
+import urllib.error
+from types import SimpleNamespace
 
 from policy_engine import evaluate_docker_policy
 from status_tracker import set_stage
@@ -474,11 +479,52 @@ def create_container(image: str, flags: list[str]) -> dict:
         command
     )
 
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True
-    )
+    remote_url = os.getenv("REMOTE_DOCKER_URL")
+    remote_token = os.getenv("REMOTE_DOCKER_TOKEN")
+
+    if not remote_url or not remote_token:
+        result = SimpleNamespace(
+            returncode=1,
+            stdout="",
+            stderr="Remote Docker connection is not configured."
+        )
+    elif flags:
+        result = SimpleNamespace(
+            returncode=1,
+            stdout="",
+            stderr="Remote executor currently supports image-only Docker requests."
+        )
+    else:
+        payload = json.dumps({
+            "action": "create",
+            "image": image
+        }).encode("utf-8")
+
+        request = urllib.request.Request(
+            remote_url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {remote_token}"
+            },
+            method="POST"
+        )
+
+        try:
+            with urllib.request.urlopen(request, timeout=40) as response:
+                data = json.loads(response.read().decode("utf-8"))
+
+            result = SimpleNamespace(
+                returncode=0 if data.get("executed") else 1,
+                stdout=data.get("output", ""),
+                stderr=data.get("error", "")
+            )
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as exc:
+            result = SimpleNamespace(
+                returncode=1,
+                stdout="",
+                stderr=str(exc)
+            )
 
     docker_output = result.stdout.strip()
     docker_error = result.stderr.strip()
