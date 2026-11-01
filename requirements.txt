@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.54.0
+python-dotenv==1.2.1
+langchain-core==1.6.3
+langchain-ollama==1.1.0
+langgraph==1.2.11
+PyYAML
+kubernetes
+boto3
+aport-agent-guardrails @ git+https://github.com/aporthq/aport-agent-guardrails.git
