@@ -403,6 +403,7 @@ def create_container(image: str, flags: list[str]) -> dict:
                 decision = {
                     **decision,
                     "allow": False,
+                    "decision": "DENY",
                     "code": "oap.human_approval_denied",
                     "message": "Human approval was denied",
                     "image": image,
