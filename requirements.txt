@@ -7,4 +7,4 @@ langgraph==1.2.11
 PyYAML
 kubernetes
 boto3
-aport-agent-guardrails @ git+https://github.com/aporthq/aport-agent-guardrails.git
+aport-agent-guardrails==1.0.31
