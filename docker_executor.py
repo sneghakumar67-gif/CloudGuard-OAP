@@ -488,43 +488,62 @@ def create_container(image: str, flags: list[str]) -> dict:
             stdout="",
             stderr="Remote Docker connection is not configured."
         )
-    elif flags:
-        result = SimpleNamespace(
-            returncode=1,
-            stdout="",
-            stderr="Remote executor currently supports image-only Docker requests."
-        )
     else:
-        payload = json.dumps({
-            "action": "create",
-            "image": image
-        }).encode("utf-8")
+        port = None
+        unsupported_flags = False
 
-        request = urllib.request.Request(
-            remote_url,
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {remote_token}"
-            },
-            method="POST"
-        )
+        if flags:
+            if len(flags) == 2 and flags[0] in ("-p", "--publish"):
+                port = flags[1]
+                try:
+                    host_port, container_port = map(int, port.split(":"))
+                    if not (1 <= host_port <= 65535 and
+                            1 <= container_port <= 65535):
+                        unsupported_flags = True
+                except (ValueError, TypeError):
+                    unsupported_flags = True
+            else:
+                unsupported_flags = True
 
-        try:
-            with urllib.request.urlopen(request, timeout=40) as response:
-                data = json.loads(response.read().decode("utf-8"))
-
-            result = SimpleNamespace(
-                returncode=0 if data.get("executed") else 1,
-                stdout=data.get("output", ""),
-                stderr=data.get("error", "")
-            )
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as exc:
+        if unsupported_flags:
             result = SimpleNamespace(
                 returncode=1,
                 stdout="",
-                stderr=str(exc)
+                stderr="Remote executor supports valid port mappings only."
             )
+        else:
+            payload_data = {
+                "action": "create",
+                "image": image,
+                "port": port
+            }
+            payload = json.dumps(payload_data).encode("utf-8")
+
+            request = urllib.request.Request(
+                remote_url,
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {remote_token}"
+                },
+                method="POST"
+            )
+
+            try:
+                with urllib.request.urlopen(request, timeout=40) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+
+                result = SimpleNamespace(
+                    returncode=0 if data.get("executed") else 1,
+                    stdout=data.get("output", ""),
+                    stderr=data.get("error", "")
+                )
+            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as exc:
+                result = SimpleNamespace(
+                    returncode=1,
+                    stdout="",
+                    stderr=str(exc)
+                )
 
     docker_output = result.stdout.strip()
     docker_error = result.stderr.strip()
