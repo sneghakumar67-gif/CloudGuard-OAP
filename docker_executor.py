@@ -314,7 +314,7 @@ def create_container(image: str, flags: list[str]) -> dict:
             "completed",
             "Action denied before Docker execution"
         )
-
+        decision["decision"]="DENY"
         return {
             "success": False,
             "decision": decision,
